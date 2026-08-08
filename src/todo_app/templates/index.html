@@ -24,23 +24,27 @@
     <!-- 头部 -->
     <header class="app-header">
       <div class="header-row">
-        <h1 class="logo"><span class="logo-mark">✓</span> 待办清单</h1>
+        <h1 class="logo"><span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span> 待办清单</h1>
         <div class="header-actions">
-          <button class="btn btn-ghost" id="miniBtn" title="打开桌面悬浮窗,展示即将截止的事项">🪟 悬浮窗</button>
-          <button class="btn btn-ghost" id="multiBtn" title="进入多选模式,支持批量操作">☑ 多选</button>
+          <button class="theme-btn" id="themeBtn" title="切换深色/浅色模式" aria-label="切换主题">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button class="btn btn-ghost btn-sm" id="miniBtn" title="打开桌面悬浮窗,展示即将截止的事项">🪟 悬浮窗</button>
+          <button class="btn btn-ghost btn-sm" id="multiBtn" title="进入多选模式,支持批量操作">☑ 多选</button>
         </div>
       </div>
       <p class="today" id="today"></p>
       <div class="stat-row">
-        <div class="stat"><span class="stat-num" id="statActive">0</span><span class="stat-label">进行中</span></div>
-        <div class="stat"><span class="stat-num" id="statDone">0</span><span class="stat-label">已完成</span></div>
-        <div class="stat stat-warn"><span class="stat-num" id="statSoon">0</span><span class="stat-label">24h 内到期</span></div>
-        <div class="stat stat-danger"><span class="stat-num" id="statOverdue">0</span><span class="stat-label">已逾期</span></div>
+        <div class="stat glass glass-hover"><span class="stat-num" id="statActive">0</span><span class="stat-label">进行中</span></div>
+        <div class="stat glass glass-hover"><span class="stat-num" id="statDone">0</span><span class="stat-label">已完成</span></div>
+        <div class="stat glass glass-hover stat-warn"><span class="stat-num" id="statSoon">0</span><span class="stat-label">24h 内到期</span></div>
+        <div class="stat glass glass-hover stat-danger"><span class="stat-num" id="statOverdue">0</span><span class="stat-label">已逾期</span></div>
       </div>
     </header>
 
     <!-- 新增待办 -->
-    <section class="composer card" id="composer">
+    <section class="composer glass" id="composer">
       <div class="composer-main">
         <input id="newTitle" class="input input-title" placeholder="想做点什么?写下一件待办…" maxlength="120" autocomplete="off">
         <input id="newDue" type="datetime-local" class="input input-due" title="截止时间(可选)">
@@ -59,7 +63,7 @@
 
     <!-- 工具栏:视图切换 + 搜索 -->
     <section class="toolbar">
-      <nav class="tabs" id="tabs">
+      <nav class="tabs glass" id="tabs">
         <button class="tab active" data-filter="all">全部</button>
         <button class="tab" data-filter="active">进行中</button>
         <button class="tab" data-filter="done">已完成</button>
@@ -71,7 +75,7 @@
     </section>
 
     <!-- 批量操作栏 -->
-    <div class="batch-bar hidden" id="batchBar">
+    <div class="batch-bar glass hidden" id="batchBar">
       <label class="batch-check"><input type="checkbox" id="selectAll"><span>全选</span></label>
       <span class="batch-count" id="batchCount">已选 0 项</span>
       <div class="batch-actions" id="batchActions"></div>

@@ -60,6 +60,7 @@ const els = {
   aiModalBody: document.getElementById("aiModalBody"),
   aiCancel: document.getElementById("aiCancel"),
   aiConfirm: document.getElementById("aiConfirm"),
+  themeBtn: document.getElementById("themeBtn"),
   toasts: document.getElementById("toasts"),
 };
 
@@ -232,7 +233,7 @@ function renderList(beforeIds) {
            <button class="icon-btn danger" data-act="delete" title="删除">🗑</button>`;
       const sel = state.selected.has(t.id) ? " selected" : "";
       return `
-        <li class="todo-card ${noAnim}${sel}${t.done ? " done" : ""}${t.deleted ? " trashed" : ""}"
+        <li class="todo-card glass glass-hover ${noAnim}${sel}${t.done ? " done" : ""}${t.deleted ? " trashed" : ""}"
             data-id="${t.id}" style="--i:${i}">
           <span class="color-strip" ${colorStyle}></span>
           <label class="check" title="${t.done ? "取消完成" : "标记完成"}">
@@ -318,7 +319,7 @@ function buildColorPicker(container, current, onPick) {
 
 function showToast(msg, opts = {}) {
   const el = document.createElement("div");
-  el.className = `toast ${opts.type || ""}`;
+  el.className = `toast glass ${opts.type || ""}`;
   el.innerHTML = `<span>${esc(msg)}</span>`;
   if (opts.actionLabel) {
     const btn = document.createElement("button");
@@ -633,7 +634,7 @@ function openAIModal(mode) {
     els.aiModalSub.textContent = `「${els.newTitle.value.trim()}」拆解为以下子任务,取消勾选不需要的项`;
     els.aiModalBody.innerHTML = ai.tasks
       .map((t, i) => `
-        <label class="ai-task">
+        <label class="ai-task glass" style="--i:${i}">
           <input type="checkbox" data-i="${i}" ${t.checked ? "checked" : ""}>
           <span class="ai-task-body">
             <span class="ai-task-title">${esc(t.title)}</span>
@@ -702,6 +703,34 @@ els.aiCancel.addEventListener("click", closeAIModal);
 els.aiConfirm.addEventListener("click", () => confirmAI().catch((err) => showToast(err.message, { type: "error" })));
 els.aiModal.addEventListener("click", (e) => { if (e.target === els.aiModal) closeAIModal(); });
 
+/* ---------- 主题切换(Liquid Glass 深色模式) ---------- */
+
+function applyTheme(dark) {
+  document.body.classList.toggle("dark-mode", dark);
+  if (els.themeBtn) {
+    els.themeBtn.classList.toggle("dark", dark);
+  }
+}
+
+function initTheme() {
+  const saved = localStorage.getItem("lg-theme");
+  let dark;
+  if (saved === "dark") dark = true;
+  else if (saved === "light") dark = false;
+  else dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(dark);
+  if (els.themeBtn) {
+    els.themeBtn.addEventListener("click", () => {
+      const next = !document.body.classList.contains("dark-mode");
+      applyTheme(next);
+      localStorage.setItem("lg-theme", next ? "dark" : "light");
+    });
+  }
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+    if (!localStorage.getItem("lg-theme")) applyTheme(e.matches);
+  });
+}
+
 /* ---------- 初始化 ---------- */
 
 function syncComposerColor() {
@@ -715,5 +744,6 @@ els.today.textContent = new Date().toLocaleDateString("zh-CN", {
 });
 setInterval(refreshDueBadges, 30 * 1000);
 
+initTheme();
 initAI();
 load().catch((err) => showToast(`加载失败:${err.message}`, { type: "error" }));

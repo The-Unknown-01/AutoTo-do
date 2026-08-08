@@ -78,13 +78,21 @@ async function refresh() {
         ? `已逾期 ${fmtDuration(-diff)}`
         : `还有 ${fmtDuration(diff)}`;
       return `
-        <li class="mini-item ${kind}" style="--i:${i}">
+        <li class="mini-item glass ${kind}" style="--i:${i}">
           <span class="mini-item-title">${esc(t.title)}</span>
           <span class="mini-item-meta">⏰ ${esc(fmtDue(t.due_at))} · ${remain}</span>
         </li>`;
     })
     .join("");
 }
+
+// 主题跟随主页面(读 localStorage 中的 lg-theme)
+(function initTheme() {
+  const saved = localStorage.getItem("lg-theme");
+  if (saved === "dark") document.body.classList.add("dark-mode");
+  else if (saved === "light") document.body.classList.remove("dark-mode");
+  else if (window.matchMedia("(prefers-color-scheme: dark)").matches) document.body.classList.add("dark-mode");
+})();
 
 els.close.addEventListener("click", () => window.close());
 setInterval(refresh, 30 * 1000);
