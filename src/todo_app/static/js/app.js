@@ -51,6 +51,14 @@ const els = {
   editCpDots: document.getElementById("editCpDots"),
   editCancel: document.getElementById("editCancel"),
   editSave: document.getElementById("editSave"),
+  aiParseBtn: document.getElementById("aiParseBtn"),
+  aiSplitBtn: document.getElementById("aiSplitBtn"),
+  aiModal: document.getElementById("aiModal"),
+  aiModalTitle: document.getElementById("aiModalTitle"),
+  aiModalSub: document.getElementById("aiModalSub"),
+  aiModalBody: document.getElementById("aiModalBody"),
+  aiCancel: document.getElementById("aiCancel"),
+  aiConfirm: document.getElementById("aiConfirm"),
   toasts: document.getElementById("toasts"),
 };
 
@@ -548,6 +556,123 @@ els.editSave.addEventListener("click", () => saveEdit().catch((err) => showToast
 els.editModal.addEventListener("click", (e) => { if (e.target === els.editModal) closeEdit(); });
 els.editTitle.addEventListener("keydown", (e) => { if (e.key === "Enter") saveEdit().catch((err) => showToast(err.message, { type: "error" })); });
 
+/* ---------- AI 功能 ---------- */
+
+const ai = { mode: "todo", tasks: [], color: "" };
+
+async function initAI() {
+  try {
+    const status = await api("/api/ai/status");
+    if (status.configured) {
+      els.aiParseBtn.classList.remove("hidden");
+      els.aiSplitBtn.classList.remove("hidden");
+    }
+  } catch (_) { /* AI 不可用则隐藏按钮,不影响手动功能 */ }
+}
+
+function setAiLoading(btn, loading) {
+  if (!btn) return;
+  btn.disabled = loading;
+  btn.classList.toggle("loading", loading);
+}
+
+async function runAI(mode) {
+  const text = els.newTitle.value.trim();
+  if (!text) {
+    els.newTitle.focus();
+    els.newTitle.classList.add("shake");
+    setTimeout(() => els.newTitle.classList.remove("shake"), 500);
+    return;
+  }
+  const btn = mode === "split" ? els.aiSplitBtn : els.aiParseBtn;
+  setAiLoading(btn, true);
+  try {
+    const res = await api("/api/ai/parse", { method: "POST", body: JSON.stringify({ text, mode }) });
+    ai.mode = res.mode;
+    ai.tasks = res.tasks.map((t) => ({ ...t, checked: true }));
+    openAIModal(res.mode);
+  } catch (err) {
+    showToast(`AI ${mode === "split" ? "拆解" : "解析"}失败:${err.message}`, { type: "error" });
+  } finally {
+    setAiLoading(btn, false);
+  }
+}
+
+function openAIModal(mode) {
+  if (mode === "split") {
+    els.aiModalTitle.textContent = "🧩 AI 任务拆解";
+    els.aiModalSub.textContent = `「${els.newTitle.value.trim()}」拆解为以下子任务,取消勾选不需要的项`;
+    els.aiModalBody.innerHTML = ai.tasks
+      .map((t, i) => `
+        <label class="ai-task">
+          <input type="checkbox" data-i="${i}" ${t.checked ? "checked" : ""}>
+          <span class="ai-task-body">
+            <span class="ai-task-title">${esc(t.title)}</span>
+            ${t.due_at ? `<span class="ai-task-due">⏰ ${esc(fmtDue(t.due_at))}</span>` : ""}
+          </span>
+        </label>`)
+      .join("");
+  } else {
+    els.aiModalTitle.textContent = "✨ AI 解析结果";
+    els.aiModalSub.textContent = "AI 识别出的待办信息,可修改后确认";
+    const t = ai.tasks[0] || { title: "", due_at: "", note: "", color: "" };
+    ai.color = t.color || "";
+    els.aiModalBody.innerHTML = `
+      <label class="modal-label">标题</label>
+      <input id="aiTitle" class="input" value="${esc(t.title)}" maxlength="120">
+      <label class="modal-label">截止时间(可留空)</label>
+      <input id="aiDue" type="datetime-local" class="input" value="${esc(t.due_at)}">
+      <label class="modal-label">备注</label>
+      <input id="aiNote" class="input" value="${esc(t.note)}" maxlength="500">
+      <label class="modal-label">标记颜色</label>
+      <div class="color-picker"><div class="cp-dots" id="aiCpDots"></div></div>`;
+    buildColorPicker(document.getElementById("aiCpDots"), t.color, (c) => { ai.color = c; });
+  }
+  els.aiModal.classList.remove("hidden");
+}
+
+function closeAIModal() {
+  els.aiModal.classList.add("hidden");
+  ai.tasks = [];
+}
+
+async function confirmAI() {
+  let tasks = [];
+  if (ai.mode === "split") {
+    els.aiModalBody.querySelectorAll("input[type=checkbox]:checked").forEach((cb) => {
+      tasks.push(ai.tasks[Number(cb.dataset.i)]);
+    });
+  } else {
+    tasks = [{
+      title: document.getElementById("aiTitle").value.trim(),
+      due_at: document.getElementById("aiDue").value,
+      note: document.getElementById("aiNote").value.trim(),
+      color: ai.color,
+    }];
+  }
+  tasks = tasks.filter((t) => t && t.title);
+  if (!tasks.length) { showToast("没有可添加的事项", { type: "error" }); return; }
+  els.aiConfirm.disabled = true;
+  try {
+    for (const t of tasks) {
+      await api("/api/todos", { method: "POST", body: JSON.stringify(t) });
+    }
+    closeAIModal();
+    await load();
+    showToast(`已添加 ${tasks.length} 项`, { type: "success" });
+  } catch (err) {
+    showToast(`添加失败:${err.message}`, { type: "error" });
+  } finally {
+    els.aiConfirm.disabled = false;
+  }
+}
+
+els.aiParseBtn.addEventListener("click", () => runAI("todo"));
+els.aiSplitBtn.addEventListener("click", () => runAI("split"));
+els.aiCancel.addEventListener("click", closeAIModal);
+els.aiConfirm.addEventListener("click", () => confirmAI().catch((err) => showToast(err.message, { type: "error" })));
+els.aiModal.addEventListener("click", (e) => { if (e.target === els.aiModal) closeAIModal(); });
+
 /* ---------- 初始化 ---------- */
 
 function syncComposerColor() {
@@ -561,4 +686,5 @@ els.today.textContent = new Date().toLocaleDateString("zh-CN", {
 });
 setInterval(refreshDueBadges, 30 * 1000);
 
+initAI();
 load().catch((err) => showToast(`加载失败:${err.message}`, { type: "error" }));

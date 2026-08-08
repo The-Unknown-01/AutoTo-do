@@ -12,6 +12,8 @@
 - ✅ 查看全部待办(全部 / 进行中 / 已完成 / 回收站 四个视图)
 
 ### 加分功能
+- ✨ **AI 智能解析**:输入"明天下午3点交房租 红色"这类自然语言,AI 自动解析成标题/截止时间/颜色/备注,预览确认后添加
+- 🧩 **AI 任务拆解**:输入"准备面试"这样的大目标,AI 拆成 3-8 个可立即执行的子任务,可勾选后批量添加
 - 💾 **数据持久化**:JSON 文件存储,原子写入(先写临时文件再替换),关闭软件数据不丢失
 - ⏰ **24 小时临期提醒**:即将截止的事项高亮显示并实时倒计时,逾期标红
 - 🗂️ **颜色标记分类**:红 / 橙 / 黄 / 绿 / 蓝 / 紫 / 灰 七种颜色
@@ -34,6 +36,15 @@
 uv sync            # 安装依赖
 uv run todo-app    # 启动,默认 http://localhost:5000
 ```
+
+### AI 功能配置(可选)
+
+在项目根目录放一个 `api_key.key` 文件,内容为 DeepSeek API 密钥
+(去 https://platform.deepseek.com 获取)。放置后 AI 解析/拆解按钮自动出现。
+
+- 默认模型: `deepseek-v4-flash`(可在 `src/todo_app/llm.py` 中修改 `MODEL` / `BASE_URL`,支持任意 OpenAI 兼容接口)
+- 未配置密钥时,AI 按钮隐藏,其余功能完全不受影响
+- 密钥文件已加入 `.gitignore`,不会提交到仓库
 
 其他启动方式:
 
@@ -77,6 +88,8 @@ FLASK_DEBUG=0 uv run todo-app              # 关闭调试模式
 | POST | `/api/todos/<id>/restore` | 从回收站还原 |
 | POST | `/api/todos/batch` | 批量 `{ids, action}` action: delete/restore/done/undo/purge |
 | GET | `/api/stats` | 统计:进行中/已完成/回收站/逾期/24h 内到期 |
+| GET | `/api/ai/status` | AI 是否已配置 |
+| POST | `/api/ai/parse` | AI 解析/拆解 `{text, mode: todo\|split}` |
 
 统一响应格式:`{"ok": true, "data": ...}` 或 `{"ok": false, "error": "..."}`。
 

@@ -16,6 +16,7 @@ from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
 
+from .llm import LLMError, is_configured, parse_todo, split_tasks
 from .store import COLORS, TodoStore, parse_due
 
 DATA_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "todos.json"
@@ -145,6 +146,28 @@ def create_app() -> Flask:
             return _ok(todo.to_dict())
         updated = store.restore(tid)
         return _ok(updated.to_dict())
+
+    # ---------- AI 功能 ----------
+
+    @app.get("/api/ai/status")
+    def api_ai_status():
+        return _ok({"configured": is_configured(), "model": "deepseek-v4-flash"})
+
+    @app.post("/api/ai/parse")
+    def api_ai_parse():
+        data = request.get_json(silent=True) or {}
+        text = str(data.get("text") or "").strip()
+        if not text:
+            return _fail("请输入要解析的内容")
+        mode = data.get("mode", "todo")
+        try:
+            if mode == "split":
+                tasks = split_tasks(text)
+                return _ok({"mode": "split", "summary": text, "tasks": tasks})
+            tasks = parse_todo(text)
+            return _ok({"mode": "todo", "tasks": [tasks]})
+        except LLMError as e:
+            return _fail(str(e), 502)
 
     # ---------- 批量操作 ----------
 
