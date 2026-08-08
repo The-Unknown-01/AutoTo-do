@@ -8,6 +8,11 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+  <!-- 服务器离线提示 -->
+  <div class="offline-banner hidden" id="offlineBanner">
+    ⚠️ 无法连接服务器,请先运行 <code>uv run todo-app</code> 再刷新页面
+  </div>
+
   <!-- 背景装饰:缓慢漂浮的彩色光斑 -->
   <div class="bg-decor" aria-hidden="true">
     <span class="orb orb-1"></span>
