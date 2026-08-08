@@ -72,6 +72,9 @@ def create_app() -> Flask:
         title = str(data.get("title") or "").strip()
         if not title:
             return _fail("标题不能为空")
+        start_at = str(data.get("start_at") or "").strip()
+        if start_at and parse_due(start_at) is None:
+            return _fail("开始时间格式应为 YYYY-MM-DDTHH:MM")
         due_at = str(data.get("due_at") or "").strip()
         if due_at and parse_due(due_at) is None:
             return _fail("截止时间格式应为 YYYY-MM-DDTHH:MM")
@@ -80,6 +83,7 @@ def create_app() -> Flask:
             color = ""
         todo = store.create(
             title=title,
+            start_at=start_at,
             due_at=due_at,
             note=str(data.get("note") or "").strip(),
             color=color,
@@ -105,6 +109,11 @@ def create_app() -> Flask:
             if due_at and parse_due(due_at) is None:
                 return _fail("截止时间格式应为 YYYY-MM-DDTHH:MM")
             fields["due_at"] = due_at
+        if "start_at" in data:
+            start_at = str(data["start_at"] or "").strip()
+            if start_at and parse_due(start_at) is None:
+                return _fail("开始时间格式应为 YYYY-MM-DDTHH:MM")
+            fields["start_at"] = start_at
         if "note" in data:
             fields["note"] = str(data["note"] or "").strip()
         if "color" in data:

@@ -43,22 +43,43 @@
       </div>
     </header>
 
-    <!-- 新增待办 -->
-    <section class="composer glass" id="composer">
-      <div class="composer-main">
-        <input id="newTitle" class="input input-title" placeholder="想做点什么?写下一件待办…" maxlength="120" autocomplete="off">
-        <input id="newDue" type="datetime-local" class="input input-due" title="截止时间(可选)">
-        <button id="aiParseBtn" class="btn btn-ai hidden" title="AI 解析:把一句话解析成待办字段">✨ AI解析</button>
-        <button id="aiSplitBtn" class="btn btn-ai hidden" title="AI 拆解:把大目标拆成子任务">🧩 AI拆解</button>
-        <button id="addBtn" class="btn btn-primary btn-add"><span class="btn-plus">+</span> 添加</button>
+    <!-- 卡片1: AI 拆解(主要大卡片) -->
+    <section class="split-card glass glass-hover">
+      <div class="split-head">
+        <h2 class="card-title-lg">🧩 AI 拆解大任务</h2>
+        <span class="badge-ai">AI</span>
       </div>
-      <div class="composer-ext">
-        <div class="color-picker" id="colorPicker">
-          <span class="cp-label">标记颜色</span>
-          <div class="cp-dots" id="cpDots"></div>
+      <p class="split-desc">输入一个大目标,AI 帮你拆成可立即执行的小任务</p>
+      <div class="split-row">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+          <input id="splitInput" class="input split-input" placeholder="例如:准备后端面试、规划一次旅行…" maxlength="200" autocomplete="off">
         </div>
-        <input id="newNote" class="input input-note" placeholder="备注 / 详细内容(可选)" maxlength="500" autocomplete="off">
+        <button id="aiSplitBtn" class="btn btn-ai btn-lg">🧩 AI拆解</button>
       </div>
+      <div class="split-hint">✨ 生成 3~8 个子任务,可勾选后一键添加</div>
+    </section>
+
+    <!-- 卡片2: 添加 / AI 解析 -->
+    <section class="add-card glass glass-hover">
+      <div class="add-head">
+        <h2 class="card-title-lg">✍️ 添加待办</h2>
+        <span class="add-ai-hint">✨ AI解析</span>
+      </div>
+      <div class="add-title-row">
+        <input id="newTitle" class="input input-title" placeholder="想做点什么?写下一件待办…" maxlength="120" autocomplete="off">
+        <button id="aiParseBtn" class="btn btn-ai hidden">✨ AI解析</button>
+      </div>
+      <div class="add-fields">
+        <label class="field"><span class="field-label">开始时间</span><input id="newStart" type="datetime-local" class="input input-due"></label>
+        <label class="field"><span class="field-label">截止时间</span><input id="newDue" type="datetime-local" class="input input-due"></label>
+        <div class="field color-field">
+          <span class="field-label">标记颜色</span>
+          <div class="color-picker"><div class="cp-dots" id="cpDots"></div></div>
+        </div>
+      </div>
+      <input id="newNote" class="input input-note" placeholder="备注 / 详细内容(可选)" maxlength="500" autocomplete="off">
+      <button id="addBtn" class="btn btn-primary btn-add btn-lg">＋ 添加</button>
     </section>
 
     <!-- 工具栏:视图切换 + 搜索 -->
@@ -98,6 +119,8 @@
       <h3 class="modal-title">编辑待办</h3>
       <label class="modal-label">标题</label>
       <input id="editTitle" class="input" maxlength="120">
+      <label class="modal-label">开始时间(可留空)</label>
+      <input id="editStart" type="datetime-local" class="input">
       <label class="modal-label">截止时间(可留空)</label>
       <input id="editDue" type="datetime-local" class="input">
       <label class="modal-label">备注</label>

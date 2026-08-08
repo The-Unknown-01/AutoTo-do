@@ -41,7 +41,8 @@ def parse_due(due_at: str) -> datetime | None:
 class Todo:
     id: str = field(default_factory=lambda: uuid4().hex[:12])
     title: str = ""
-    due_at: str = ""  # "YYYY-MM-DDTHH:MM",空串表示无截止时间
+    start_at: str = ""  # 开始时间(可选),"YYYY-MM-DDTHH:MM",空串表示无
+    due_at: str = ""  # 截止时间,"YYYY-MM-DDTHH:MM",空串表示无
     note: str = ""
     color: str = ""  # COLORS 之一
     done: bool = False
@@ -133,8 +134,8 @@ class TodoStore:
 
     # ---------- 写操作 ----------
 
-    def create(self, title: str, due_at: str = "", note: str = "", color: str = "") -> Todo:
-        todo = Todo(title=title, due_at=due_at, note=note, color=color)
+    def create(self, title: str, start_at: str = "", due_at: str = "", note: str = "", color: str = "") -> Todo:
+        todo = Todo(title=title, start_at=start_at, due_at=due_at, note=note, color=color)
         with self._lock:
             self._todos.append(todo)
             self._save()

@@ -84,6 +84,7 @@ _PARSE_SYSTEM = (
     "你是待办事项解析助手。用户会输入一句待办描述,你要把它解析成一个 JSON 对象。\n"
     "字段说明:\n"
     '- "title": 事项标题,去掉时间词,简洁具体(必填,非空字符串)\n'
+    '- "start_at": 开始时间,格式 YYYY-MM-DDTHH:MM(如 2026-08-09T09:00);无法确定则空字符串 ""\n'
     '- "due_at": 截止时间,格式 YYYY-MM-DDTHH:MM(如 2026-08-09T15:00);无法确定则空字符串 ""\n'
     '- "note": 备注,补充说明;没有则空字符串 ""\n'
     '- "color": 颜色标记,只能是 "" 或 red/orange/yellow/green/blue/purple/gray 之一;无法判断则 ""\n'
@@ -94,7 +95,7 @@ _PARSE_SYSTEM = (
 _SPLIT_SYSTEM = (
     "你是任务拆解助手。用户输入一个较大的目标,你要把它拆成 3~8 个可立即执行的小任务。\n"
     "输出 JSON 对象:{{\"summary\":\"目标概述\",\"tasks\":[任务数组]}}\n"
-    "每个任务:{{\"title\":\"标题(动词开头,具体可执行)\",\"due_at\":\"YYYY-MM-DDTHH:MM,无法确定则空串\",\"note\":\"为什么做/注意点,空串\",\"color\":\"颜色或空串\"}}\n"
+    "每个任务:{{\"title\":\"标题(动词开头,具体可执行)\",\"start_at\":\"开始时间 YYYY-MM-DDTHH:MM 或空串\",\"due_at\":\"截止时间 YYYY-MM-DDTHH:MM,无法确定则空串\",\"note\":\"为什么做/注意点,空串\",\"color\":\"颜色或空串\"}}\n"
     "规则:任务之间要有先后逻辑;拆解要具体到当天就能开始做;只输出 JSON,不要输出其他文字。\n"
     "{now}"
 )
@@ -105,6 +106,9 @@ _VALID_COLORS = {"", "red", "orange", "yellow", "green", "blue", "purple", "gray
 def _sanitize_todo(raw: dict) -> dict:
     """清洗/校验单条待办字段,非法值回退默认,不抛错。"""
     title = str(raw.get("title") or "").strip()
+    start_at = str(raw.get("start_at") or "").strip()
+    if start_at and not _valid_due(start_at):
+        start_at = ""
     due_at = str(raw.get("due_at") or "").strip()
     if due_at and not _valid_due(due_at):
         due_at = ""
@@ -113,6 +117,7 @@ def _sanitize_todo(raw: dict) -> dict:
         color = ""
     return {
         "title": title[:120],
+        "start_at": start_at,
         "due_at": due_at,
         "note": str(raw.get("note") or "").strip()[:500],
         "color": color,

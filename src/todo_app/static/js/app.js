@@ -28,8 +28,10 @@ const els = {
   statSoon: document.getElementById("statSoon"),
   statOverdue: document.getElementById("statOverdue"),
   newTitle: document.getElementById("newTitle"),
+  newStart: document.getElementById("newStart"),
   newDue: document.getElementById("newDue"),
   newNote: document.getElementById("newNote"),
+  splitInput: document.getElementById("splitInput"),
   addBtn: document.getElementById("addBtn"),
   cpDots: document.getElementById("cpDots"),
   tabs: document.getElementById("tabs"),
@@ -47,6 +49,7 @@ const els = {
   emptySub: document.getElementById("emptySub"),
   editModal: document.getElementById("editModal"),
   editTitle: document.getElementById("editTitle"),
+  editStart: document.getElementById("editStart"),
   editDue: document.getElementById("editDue"),
   editNote: document.getElementById("editNote"),
   editCpDots: document.getElementById("editCpDots"),
@@ -222,6 +225,8 @@ function renderList(beforeIds) {
       const dueBadge = t.due_at
         ? `<span class="due-badge ${ds}" data-due="${esc(t.due_at)}">⏰ ${esc(fmtDue(t.due_at))} · <b class="due-remain">${esc(remainingText(t.due_at))}</b></span>`
         : `<span class="due-badge none">无截止时间</span>`;
+      const startBadge = t.start_at
+        ? `<span class="due-badge start">🕘 ${esc(fmtDue(t.start_at))} 开始</span>` : "";
       const noteDot = t.note
         ? `<span class="note-dot" title="${esc(t.note)}">📝</span>` : "";
       const created = `<span class="created">创建于 ${esc((t.created_at || "").replace("T", " ").slice(5, 16))}</span>`;
@@ -242,7 +247,7 @@ function renderList(beforeIds) {
           </label>
           <div class="card-body">
             <div class="card-title">${esc(t.title)}</div>
-            <div class="card-meta">${dueBadge}${noteDot}${created}</div>
+            <div class="card-meta">${startBadge}${dueBadge}${noteDot}${created}</div>
           </div>
           <div class="card-actions">${actions}</div>
         </li>`;
@@ -357,12 +362,14 @@ async function addTodo() {
     method: "POST",
     body: JSON.stringify({
       title,
+      start_at: els.newStart.value,
       due_at: els.newDue.value,
       note: els.newNote.value.trim(),
       color: state.color,
     }),
   });
   els.newTitle.value = "";
+  els.newStart.value = "";
   els.newDue.value = "";
   els.newNote.value = "";
   els.newTitle.focus();
@@ -375,6 +382,7 @@ async function addTodo() {
 function openEdit(todo) {
   state.editingId = todo.id;
   els.editTitle.value = todo.title;
+  els.editStart.value = todo.start_at || "";
   els.editDue.value = todo.due_at || "";
   els.editNote.value = todo.note || "";
   let editColor = todo.color || "";
@@ -395,6 +403,7 @@ async function saveEdit() {
     method: "PUT",
     body: JSON.stringify({
       title,
+      start_at: els.editStart.value,
       due_at: els.editDue.value,
       note: els.editNote.value.trim(),
       color: editColorOf(),
@@ -484,6 +493,7 @@ function refreshDueBadges() {
 
 els.addBtn.addEventListener("click", addTodo);
 els.newTitle.addEventListener("keydown", (e) => { if (e.key === "Enter") addTodo(); });
+els.splitInput.addEventListener("keydown", (e) => { if (e.key === "Enter") runAI("split"); });
 
 els.tabs.addEventListener("click", (e) => {
   const tab = e.target.closest(".tab");
@@ -607,11 +617,12 @@ function setAiLoading(btn, loading) {
 }
 
 async function runAI(mode) {
-  const text = els.newTitle.value.trim();
+  const text = (mode === "split" ? els.splitInput.value : els.newTitle.value).trim();
   if (!text) {
-    els.newTitle.focus();
-    els.newTitle.classList.add("shake");
-    setTimeout(() => els.newTitle.classList.remove("shake"), 500);
+    const box = mode === "split" ? els.splitInput : els.newTitle;
+    box.focus();
+    box.classList.add("shake");
+    setTimeout(() => box.classList.remove("shake"), 500);
     return;
   }
   const btn = mode === "split" ? els.aiSplitBtn : els.aiParseBtn;
@@ -631,7 +642,7 @@ async function runAI(mode) {
 function openAIModal(mode) {
   if (mode === "split") {
     els.aiModalTitle.textContent = "🧩 AI 任务拆解";
-    els.aiModalSub.textContent = `「${els.newTitle.value.trim()}」拆解为以下子任务,取消勾选不需要的项`;
+    els.aiModalSub.textContent = `「${els.splitInput.value.trim()}」拆解为以下子任务,取消勾选不需要的项`;
     els.aiModalBody.innerHTML = ai.tasks
       .map((t, i) => `
         <label class="ai-task glass" style="--i:${i}">
@@ -645,11 +656,13 @@ function openAIModal(mode) {
   } else {
     els.aiModalTitle.textContent = "✨ AI 解析结果";
     els.aiModalSub.textContent = "AI 识别出的待办信息,可修改后确认";
-    const t = ai.tasks[0] || { title: "", due_at: "", note: "", color: "" };
+    const t = ai.tasks[0] || { title: "", start_at: "", due_at: "", note: "", color: "" };
     ai.color = t.color || "";
     els.aiModalBody.innerHTML = `
       <label class="modal-label">标题</label>
       <input id="aiTitle" class="input" value="${esc(t.title)}" maxlength="120">
+      <label class="modal-label">开始时间(可留空)</label>
+      <input id="aiStart" type="datetime-local" class="input" value="${esc(t.start_at)}">
       <label class="modal-label">截止时间(可留空)</label>
       <input id="aiDue" type="datetime-local" class="input" value="${esc(t.due_at)}">
       <label class="modal-label">备注</label>
@@ -675,6 +688,7 @@ async function confirmAI() {
   } else {
     tasks = [{
       title: document.getElementById("aiTitle").value.trim(),
+      start_at: document.getElementById("aiStart").value,
       due_at: document.getElementById("aiDue").value,
       note: document.getElementById("aiNote").value.trim(),
       color: ai.color,
