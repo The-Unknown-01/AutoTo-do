@@ -5,7 +5,7 @@
     uv run flask --app src.todo_app run   # 或标准 flask 命令
 
 环境变量:
-    PORT         监听端口,默认 5000
+    PORT         监听端口,默认 13000
     FLASK_DEBUG  是否开启调试模式,默认 1(开启)
 """
 
@@ -197,7 +197,7 @@ def create_app() -> Flask:
 
 def main() -> None:
     app = create_app()
-    port = int(os.environ.get("PORT", "5000"))
+    port = int(os.environ.get("PORT", "13000"))
     debug = os.environ.get("FLASK_DEBUG", "1") == "1"
     app.run(host="0.0.0.0", port=port, debug=debug)
 
