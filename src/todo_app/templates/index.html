@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>待办清单 · Todo List</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✅</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <!-- 背景装饰:缓慢漂浮的彩色光斑 -->
+  <div class="bg-decor" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <div class="app">
+    <!-- 头部 -->
+    <header class="app-header">
+      <div class="header-row">
+        <h1 class="logo"><span class="logo-mark">✓</span> 待办清单</h1>
+        <div class="header-actions">
+          <button class="btn btn-ghost" id="miniBtn" title="打开桌面悬浮窗,展示即将截止的事项">🪟 悬浮窗</button>
+          <button class="btn btn-ghost" id="multiBtn" title="进入多选模式,支持批量操作">☑ 多选</button>
+        </div>
+      </div>
+      <p class="today" id="today"></p>
+      <div class="stat-row">
+        <div class="stat"><span class="stat-num" id="statActive">0</span><span class="stat-label">进行中</span></div>
+        <div class="stat"><span class="stat-num" id="statDone">0</span><span class="stat-label">已完成</span></div>
+        <div class="stat stat-warn"><span class="stat-num" id="statSoon">0</span><span class="stat-label">24h 内到期</span></div>
+        <div class="stat stat-danger"><span class="stat-num" id="statOverdue">0</span><span class="stat-label">已逾期</span></div>
+      </div>
+    </header>
+
+    <!-- 新增待办 -->
+    <section class="composer card" id="composer">
+      <div class="composer-main">
+        <input id="newTitle" class="input input-title" placeholder="想做点什么?写下一件待办…" maxlength="120" autocomplete="off">
+        <input id="newDue" type="datetime-local" class="input input-due" title="截止时间(可选)">
+        <button id="addBtn" class="btn btn-primary btn-add"><span class="btn-plus">+</span> 添加</button>
+      </div>
+      <div class="composer-ext">
+        <div class="color-picker" id="colorPicker">
+          <span class="cp-label">标记颜色</span>
+          <div class="cp-dots" id="cpDots"></div>
+        </div>
+        <input id="newNote" class="input input-note" placeholder="备注 / 详细内容(可选)" maxlength="500" autocomplete="off">
+      </div>
+    </section>
+
+    <!-- 工具栏:视图切换 + 搜索 -->
+    <section class="toolbar">
+      <nav class="tabs" id="tabs">
+        <button class="tab active" data-filter="all">全部</button>
+        <button class="tab" data-filter="active">进行中</button>
+        <button class="tab" data-filter="done">已完成</button>
+        <button class="tab" data-filter="trash">回收站</button>
+      </nav>
+      <div class="toolbar-right">
+        <input id="search" class="input input-search" placeholder="🔍 搜索标题 / 备注…" autocomplete="off">
+      </div>
+    </section>
+
+    <!-- 批量操作栏 -->
+    <div class="batch-bar hidden" id="batchBar">
+      <label class="batch-check"><input type="checkbox" id="selectAll"><span>全选</span></label>
+      <span class="batch-count" id="batchCount">已选 0 项</span>
+      <div class="batch-actions" id="batchActions"></div>
+    </div>
+
+    <!-- 待办列表 -->
+    <ul class="todo-list" id="todoList"></ul>
+
+    <!-- 空状态 -->
+    <div class="empty hidden" id="empty">
+      <div class="empty-icon" id="emptyIcon">🌸</div>
+      <p class="empty-title" id="emptyTitle">这里还空空如也</p>
+      <p class="empty-sub" id="emptySub">在上方输入框写下第一件要做的事吧</p>
+    </div>
+  </div>
+
+  <!-- 编辑弹窗 -->
+  <div class="modal-backdrop hidden" id="editModal">
+    <div class="modal card">
+      <h3 class="modal-title">编辑待办</h3>
+      <label class="modal-label">标题</label>
+      <input id="editTitle" class="input" maxlength="120">
+      <label class="modal-label">截止时间(可留空)</label>
+      <input id="editDue" type="datetime-local" class="input">
+      <label class="modal-label">备注</label>
+      <textarea id="editNote" class="input textarea" rows="2" maxlength="500"></textarea>
+      <label class="modal-label">标记颜色</label>
+      <div class="color-picker"><div class="cp-dots" id="editCpDots"></div></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="editCancel">取消</button>
+        <button class="btn btn-primary" id="editSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toasts"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

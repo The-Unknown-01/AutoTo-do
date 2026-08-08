@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⏰ 即将截止 · 悬浮窗</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⏰</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="mini-body">
+  <div class="mini-app">
+    <header class="mini-header">
+      <h1 class="mini-title">⏰ 即将截止</h1>
+      <span class="mini-time" id="miniTime"></span>
+    </header>
+
+    <div class="mini-stats">
+      <span class="mini-stat">进行中 <b id="mActive">0</b></span>
+      <span class="mini-stat warn">24h 内 <b id="mSoon">0</b></span>
+      <span class="mini-stat danger">已逾期 <b id="mOverdue">0</b></span>
+    </div>
+
+    <ul class="mini-list" id="miniList"></ul>
+    <div class="mini-empty hidden" id="miniEmpty">
+      <div class="mini-empty-icon">🎉</div>
+      <p>暂无临近到期的事项</p>
+    </div>
+
+    <footer class="mini-footer">
+      <span>每 30 秒自动刷新</span>
+      <button class="btn btn-ghost btn-sm" id="miniClose">关闭</button>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/mini.js') }}"></script>
+</body>
+</html>
