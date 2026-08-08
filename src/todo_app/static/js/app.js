@@ -21,6 +21,7 @@ const state = {
 };
 
 const els = {
+  offlineBanner: document.getElementById("offlineBanner"),
   today: document.getElementById("today"),
   statActive: document.getElementById("statActive"),
   statDone: document.getElementById("statDone"),
@@ -106,10 +107,16 @@ function dueState(todo, now = Date.now()) {
 /* ---------- API ---------- */
 
 async function api(path, options = {}) {
-  const res = await fetch(path, {
-    headers: { "Content-Type": "application/json" },
-    ...options,
-  });
+  let res;
+  try {
+    res = await fetch(path, {
+      headers: { "Content-Type": "application/json" },
+      ...options,
+    });
+  } catch (_) {
+    // 网络层失败(服务器未启动/已停止),给用户可读提示而不是裸 ERR_CONNECTION_REFUSED
+    throw new Error("无法连接服务器,请确认已运行 uv run todo-app");
+  }
   let body = {};
   try { body = await res.json(); } catch (_) { /* 非 JSON 响应 */ }
   if (!res.ok || body.ok === false) {
@@ -124,13 +131,27 @@ async function load() {
   const params = new URLSearchParams({ filter: state.filter });
   if (state.q) params.set("q", state.q);
   if (state.color) params.set("color", state.color);
-  state.todos = await api(`/api/todos?${params}`);
+  try {
+    state.todos = await api(`/api/todos?${params}`);
+    hideOffline();
+  } catch (err) {
+    showOffline();
+    throw err;
+  }
   render();
   loadStats();
 }
 
 async function loadStats() {
-  const s = await api("/api/stats");
+  let s;
+  try {
+    s = await api("/api/stats");
+    hideOffline();
+  } catch (_) {
+    // 后台刷新失败不弹 toast,只显示离线横幅(避免 30 秒一次刷屏)
+    showOffline();
+    return;
+  }
   const prev = state.stats;
   state.stats = s;
   setStat(els.statActive, s.active, prev.active);
@@ -138,6 +159,14 @@ async function loadStats() {
   setStat(els.statSoon, s.due_soon.length, prev.due_soon ? prev.due_soon.length : 0);
   setStat(els.statOverdue, s.overdue, prev.overdue);
   renderTabCounts(s);
+}
+
+function showOffline() {
+  els.offlineBanner.classList.remove("hidden");
+}
+
+function hideOffline() {
+  els.offlineBanner.classList.add("hidden");
 }
 
 function setStat(el, value, prevValue) {
